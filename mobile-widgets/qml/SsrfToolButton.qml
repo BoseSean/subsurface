@@ -13,26 +13,33 @@ Controls.ToolButton {
 	id: root
 
 	// highlighted (inherited from AbstractButton): set true to mark the primary/featured action.
-	// Primary buttons use contrastAccentColor background instead of lighter primaryColor.
+	// Primary buttons are filled with primaryColor, the others use cardColor.
 
 	property url iconSource
 	property int diameter: root.highlighted ? 3 : 2
 	width: Kirigami.Units.gridUnit * diameter
 	height: Kirigami.Units.gridUnit * diameter
 
-	contentItem: Image {
-		source: root.iconSource
-		sourceSize.width: Kirigami.Units.iconSizes.smallMedium
-		sourceSize.height: Kirigami.Units.iconSizes.smallMedium
-		fillMode: Image.PreserveAspectFit
-		anchors.centerIn: parent
+	// AI-generated (Claude)
+	// Redesign: secondary buttons are light "cards" with a tinted icon and a soft
+	// shadow, the primary (highlighted) button is filled with the theme color.
+	contentItem: Item {
+		Kirigami.Icon {
+			source: root.iconSource
+			anchors.centerIn: parent
+			width: Kirigami.Units.iconSizes.smallMedium
+			height: width
+			isMask: true
+			color: root.highlighted ? subsurfaceTheme.primaryTextColor : subsurfaceTheme.primaryColor
+		}
 	}
 
-	background: Rectangle {
-		readonly property color baseColor: root.highlighted
-			? subsurfaceTheme.primaryColor
-			: Qt.lighter(subsurfaceTheme.primaryColor, 1.6)
-		color: root.pressed ? Qt.darker(baseColor, 1.5) : baseColor
+	background: Kirigami.ShadowedRectangle {
+		readonly property color baseColor: root.highlighted ? subsurfaceTheme.primaryColor : subsurfaceTheme.cardColor
+		color: root.pressed ? Qt.darker(baseColor, root.highlighted ? 1.3 : 1.08) : baseColor
 		radius: height / 2
+		shadow.size: Kirigami.Units.smallSpacing * 3
+		shadow.yOffset: 2
+		shadow.color: Qt.rgba(0, 0, 0, subsurfaceTheme.currentTheme === "Dark" ? 0.5 : 0.18)
 	}
 }

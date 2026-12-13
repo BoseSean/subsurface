@@ -20,6 +20,8 @@ class ThemeInterface : public QObject {
 	Q_PROPERTY(QColor primaryTextColor MEMBER m_primaryTextColor NOTIFY primaryTextColorChanged)
 	Q_PROPERTY(QColor secondaryTextColor MEMBER m_secondaryTextColor NOTIFY secondaryTextColorChanged)
 	Q_PROPERTY(QColor textColor MEMBER m_textColor NOTIFY textColorChanged)
+	// AI-generated (Claude): surface color for cards drawn on top of backgroundColor
+	Q_PROPERTY(QColor cardColor MEMBER m_cardColor NOTIFY cardColorChanged)
 
 	// Font
 	Q_PROPERTY(double basePointSize MEMBER m_basePointSize CONSTANT)
@@ -54,6 +56,7 @@ signals:
 	void primaryTextColorChanged();
 	void secondaryTextColorChanged();
 	void textColorChanged();
+	void cardColorChanged();
 
 	void headingPointSizeChanged();
 	void regularPointSizeChanged();
@@ -79,6 +82,7 @@ private:
 	QColor m_primaryTextColor;
 	QColor m_secondaryTextColor;
 	QColor m_textColor;
+	QColor m_cardColor;
 
 	double m_basePointSize;
 	double m_headingPointSize;

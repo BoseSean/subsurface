@@ -23,6 +23,8 @@ public:
 		DiveDateRole,
 		TripIdRole,
 		TripNrDivesRole,
+		TripShownDivesRole, // AI-generated (Claude): dives of the trip not hidden by the filter
+		TripExpandedRole, // AI-generated (Claude): only valid for MobileListModel
 		TripShortDateRole,
 		TripTitleRole,
 		DateTimeRole,
@@ -108,6 +110,7 @@ private:
 	QVariant data(const QModelIndex &index, int role) const override;
 	int rowCount(const QModelIndex &parent) const override;
 	int shown() const;
+	void expandedChanged(int row); // AI-generated (Claude)
 
 	int expandedRow;
 private slots:

@@ -19,6 +19,9 @@ Kirigami.ScrollablePage {
 	// Left action to open global drawer (hamburger menu)
 	Kirigami.ColumnView.preventStealing: true
 	property int dlHorizontalPadding: Kirigami.Units.gridUnit / 2 - Kirigami.Units.smallSpacing  + 1
+	// AI-generated (Claude): spacing of the dive cards
+	property int cardMargin: Kirigami.Units.largeSpacing * 2
+	property int cardSpacing: Kirigami.Units.smallSpacing
 	property QtObject diveListModel: null
 	readonly property bool filterFieldFocused: sitefilter.activeFocus
 	// we want to use our own colors for Kirigami, so let's define our colorset
@@ -59,7 +62,10 @@ Kirigami.ScrollablePage {
 				left: parent ? parent.left : undefined
 				right: parent ? parent.right : undefined
 			}
-			height: isTrip ? 1 + 8 * Kirigami.Units.smallSpacing : 11 * Kirigami.Units.smallSpacing // delegateInnerItem.height
+			height: delegateInnerItem.height
+			// AI-generated (Claude): the card shows the pressed / selected state itself
+			backgroundColor: subsurfaceTheme.backgroundColor
+			activeBackgroundColor: subsurfaceTheme.backgroundColor
 
 			onSelectedChanged: {
 				if (selected && index !== view.currentIndex)
@@ -89,159 +95,166 @@ Kirigami.ScrollablePage {
 				contextDrawer.open()
 			}
 
-			// first we look at the trip
+			// AI-generated (Claude)
+			// Redesigned rows: a trip is a plain section header (location, date and
+			// number of dives), a dive is a rounded card with location and date on
+			// the left and depth / duration on the right.
 			Item {
 				id: delegateInnerItem
 				width: page.width
-				height: childrenRect.height
-				Rectangle {
-					id: headingBackground
-					height: visible ? 8 * Kirigami.Units.smallSpacing : 0
+				height: isTrip ? tripHeader.height : diveCard.height + 2 * cardSpacing
+
+				Item {
+					id: tripHeader
+					visible: isTrip
+					height: visible ? tripTitleLabel.height + tripInfoLabel.height + Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing : 0
 					anchors {
-						topMargin: Kirigami.Units.smallSpacing / 2
 						left: parent.left
 						right: parent.right
+						leftMargin: cardMargin + Kirigami.Units.smallSpacing
+						rightMargin: cardMargin + Kirigami.Units.smallSpacing
 					}
-					color: subsurfaceTheme.lightPrimaryColor
-					visible: isTrip
-					Rectangle {
-						id: dateBox
-						height: 1.5 * Kirigami.Units.gridUnit
-						width: 1.8 * Kirigami.Units.gridUnit
-						color: subsurfaceTheme.primaryColor
-						radius: Kirigami.Units.smallSpacing * 1.5
-						antialiasing: true
+					Controls.Label {
+						id: tripTitleLabel
+						text: visible ? ((undefined !== tripLocation && "" !== tripLocation) ? tripLocation : qsTr("Unnamed trip")) : ""
+						visible: isTrip
+						elide: Text.ElideRight
+						maximumLineCount: 1
+						font.weight: Font.DemiBold
+						font.pointSize: subsurfaceTheme.regularPointSize * 1.1
+						color: subsurfaceTheme.textColor
 						anchors {
-							verticalCenter: parent.verticalCenter
 							left: parent.left
-							leftMargin: Kirigami.Units.smallSpacing
+							right: tripChevron.left
+							rightMargin: Kirigami.Units.smallSpacing
+							bottom: tripInfoLabel.top
 						}
-						Controls.Label {
-							visible: headingBackground.visible
-							text: visible ? tripShortDate : ""
-							color: subsurfaceTheme.primaryTextColor
-							font.pointSize: subsurfaceTheme.smallPointSize * 0.8
-							lineHeightMode: Text.FixedHeight
-							lineHeight: Kirigami.Units.gridUnit *.6
-							horizontalAlignment: Text.AlignHCenter
-							height: contentHeight
-							anchors {
-								horizontalCenter: parent.horizontalCenter
-								verticalCenter: parent.verticalCenter
-							}
+					}
+					// points down while the dives of the trip are listed, right otherwise
+					Kirigami.Icon {
+						id: tripChevron
+						visible: isTrip
+						source: ":/icons/expand_more.svg"
+						color: subsurfaceTheme.secondaryTextColor
+						width: Kirigami.Units.iconSizes.small
+						height: width
+						rotation: tripExpanded === true ? 0 : -90
+						Behavior on rotation { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+						anchors {
+							right: parent.right
+							verticalCenter: parent.verticalCenter
+							verticalCenterOffset: Kirigami.Units.smallSpacing / 2
 						}
 					}
 					Controls.Label {
-						text: visible ? tripTitle : ""
+						id: tripInfoLabel
+						// e.g. "Oct '14 - 6 dives (2 hidden)" while a filter hides some of them
+						text: visible ? tripShortDate.replace("\n", " ") + "  ·  " + qsTr("%n dive(s)", "", tripNrDives) +
+							     (tripShownDives < tripNrDives ? "  " + qsTr("(%1 hidden)").arg(tripNrDives - tripShownDives) : "") : ""
+						visible: isTrip
 						elide: Text.ElideRight
-						visible: headingBackground.visible
-						font.weight: Font.Medium
-						font.pointSize: subsurfaceTheme.regularPointSize
+						font.pointSize: subsurfaceTheme.smallPointSize
+						color: subsurfaceTheme.secondaryTextColor
 						anchors {
-							verticalCenter: parent.verticalCenter
-							left: dateBox.right
-							leftMargin: dlHorizontalPadding * 2
-							right: parent.right
+							left: parent.left
+							right: tripChevron.left
+							bottom: parent.bottom
+							bottomMargin: Kirigami.Units.smallSpacing
 						}
-						color: subsurfaceTheme.lightPrimaryTextColor
 					}
 				}
 
-				Rectangle {
-					id: diveBackground
-					height: visible ? diveListEntry.height + Kirigami.Units.smallSpacing : 0
+				Kirigami.ShadowedRectangle {
+					id: diveCard
+					visible: !isTrip
+					height: visible ? diveCardContent.height + 2 * Kirigami.Units.largeSpacing : 0
 					anchors {
 						left: parent.left
 						right: parent.right
+						verticalCenter: parent.verticalCenter
+						leftMargin: cardMargin
+						rightMargin: cardMargin
 					}
-					color: selected ? subsurfaceTheme.darkerPrimaryColor : subsurfaceTheme.backgroundColor
-					visible: !isTrip
+					radius: Kirigami.Units.largeSpacing * 1.5
+					color: selected ? subsurfaceTheme.lightPrimaryColor :
+					       diveOrTripDelegateItem.pressed ? Qt.darker(subsurfaceTheme.cardColor, 1.04) : subsurfaceTheme.cardColor
+					border.width: selected ? 2 : 0
+					border.color: subsurfaceTheme.primaryColor
+					shadow.size: Kirigami.Units.smallSpacing * 2
+					shadow.yOffset: 1
+					shadow.color: Qt.rgba(0, 0, 0, subsurfaceTheme.currentTheme === "Dark" ? 0.4 : 0.08)
+					opacity: invalid ? 0.55 : 1.0
+
 					Item {
-						anchors.fill: parent
-						Rectangle {
-							id: leftBarDive
-							width: Kirigami.Units.smallSpacing
-							height: isTopLevel ? 0 : diveListEntry.height * 0.8
-							color: selected ? subsurfaceTheme.backgroundColor :subsurfaceTheme.darkerPrimaryColor // reverse of the diveBackground
+						id: diveCardContent
+						height: Math.max(locationText.height + dateLabel.height, depthLabel.height + durationLabel.height) + Kirigami.Units.smallSpacing
+						anchors {
+							left: parent.left
+							right: parent.right
+							verticalCenter: parent.verticalCenter
+							leftMargin: Kirigami.Units.largeSpacing * 1.5
+							rightMargin: Kirigami.Units.largeSpacing * 1.5
+						}
+						Controls.Label {
+							id: locationText
+							text: (undefined !== location && "" != location) ? location : qsTr("<unnamed dive site>")
+							font.weight: Font.Medium
+							font.strikeout: invalid
+							font.pointSize: subsurfaceTheme.regularPointSize
+							elide: Text.ElideRight
+							maximumLineCount: 1 // needed for elide to work at all
+							color: subsurfaceTheme.textColor
 							anchors {
 								left: parent.left
+								right: depthLabel.left
+								rightMargin: Kirigami.Units.largeSpacing
 								top: parent.top
-								leftMargin: Kirigami.Units.smallSpacing
-								topMargin: Kirigami.Units.smallSpacing * 2
-								bottomMargin: Kirigami.Units.smallSpacing * 2
 							}
 						}
-						Item {
-							id: diveListEntry
-							height: visible ? 10 * Kirigami.Units.smallSpacing - 1 : 0
+						Controls.Label {
+							id: dateLabel
+							text: "#" + number + "  ·  " + ((undefined !== dateTime) ? dateTime : "")
+							elide: Text.ElideRight
+							maximumLineCount: 1
+							font.pointSize: subsurfaceTheme.smallPointSize
+							font.strikeout: invalid
+							color: subsurfaceTheme.secondaryTextColor
+							anchors {
+								left: parent.left
+								right: durationLabel.left
+								rightMargin: Kirigami.Units.largeSpacing
+								top: locationText.bottom
+								topMargin: Kirigami.Units.smallSpacing / 2
+							}
+						}
+						Controls.Label {
+							id: depthLabel
+							text: (undefined !== depth) ? depth : ""
+							font.weight: Font.DemiBold
+							font.pointSize: subsurfaceTheme.regularPointSize
+							font.strikeout: invalid
+							color: subsurfaceTheme.primaryColor
+							horizontalAlignment: Text.AlignRight
 							anchors {
 								right: parent.right
-								left: leftBarDive.right
-								verticalCenter: parent.verticalCenter
+								top: parent.top
 							}
-							Controls.Label {
-								id: locationText
-								text: (undefined !== location && "" != location) ? location : qsTr("<unnamed dive site>")
-								font.weight: Font.Medium
-								font.strikeout: invalid
-								font.pointSize: subsurfaceTheme.smallPointSize
-								elide: Text.ElideRight
-								maximumLineCount: 1 // needed for elide to work at all
-								color: selected ? subsurfaceTheme.darkerPrimaryTextColor : subsurfaceTheme.textColor
-								anchors {
-									left: parent.left
-									leftMargin: dlHorizontalPadding * 2
-									topMargin: Kirigami.Units.smallSpacing / 2
-									top: parent.top
-									right: parent.right
-								}
-							}
-							Row {
-								anchors {
-									left: locationText.left
-									top: locationText.bottom
-									topMargin: Kirigami.Units.smallSpacing / 2
-								}
-
-								Controls.Label {
-									id: dateLabel
-									text: (undefined !== dateTime) ? dateTime : ""
-									width: Math.max(locationText.width * 0.45, paintedWidth) // helps vertical alignment throughout listview
-									font.pointSize: subsurfaceTheme.smallPointSize
-									font.strikeout: invalid
-									color: selected ? subsurfaceTheme.darkerPrimaryTextColor : subsurfaceTheme.secondaryTextColor
-								}
-								// spacer, just in case
-								Controls.Label {
-									text: " "
-									width: Kirigami.Units.largeSpacing
-								}
-								// let's try to show the depth / duration very compact
-								Controls.Label {
-									text: (undefined !== depthDuration) ? depthDuration : ""
-									width: Math.max(Kirigami.Units.gridUnit * 3, paintedWidth) // helps vertical alignment throughout listview
-									font.pointSize: subsurfaceTheme.smallPointSize
-									font.strikeout: invalid
-									color: selected ? subsurfaceTheme.darkerPrimaryTextColor : subsurfaceTheme.secondaryTextColor
-								}
-							}
-							Controls.Label {
-								id: numberText
-								text: "#" + number
-								font.pointSize: subsurfaceTheme.smallPointSize
-								font.strikeout: invalid
-								color: selected ? subsurfaceTheme.darkerPrimaryTextColor : subsurfaceTheme.secondaryTextColor
-								anchors {
-									right: parent.right
-									rightMargin: Kirigami.Units.smallSpacing
-									top: locationText.bottom
-									topMargin: Kirigami.Units.smallSpacing / 2
-								}
+						}
+						Controls.Label {
+							id: durationLabel
+							text: (undefined !== duration) ? duration : ""
+							font.pointSize: subsurfaceTheme.smallPointSize
+							font.strikeout: invalid
+							color: subsurfaceTheme.secondaryTextColor
+							horizontalAlignment: Text.AlignRight
+							anchors {
+								right: parent.right
+								top: depthLabel.bottom
+								topMargin: Kirigami.Units.smallSpacing / 2
 							}
 						}
 					}
 				}
-
 			}
 		}
 	}

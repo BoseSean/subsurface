@@ -214,15 +214,17 @@ TemplatePage {
 				TemplateSlimComboBox {
 					editable: false
 					Layout.columnSpan: 2
-					currentIndex: (subsurfaceTheme.currentTheme === "Blue") ? 0 :
-								  (subsurfaceTheme.currentTheme === "Pink") ? 1 : 2
+					// AI-generated (Claude): theme names in the order of the list below
+					property var themeNames: ["Ocean", "Blue", "Pink", "Dark"]
+					currentIndex: Math.max(themeNames.indexOf(subsurfaceTheme.currentTheme), 0)
 					model: ListModel {
+						   ListElement {text: qsTr("Ocean")}
 						   ListElement {text: qsTr("Blue")}
 						   ListElement {text: qsTr("Pink")}
 						   ListElement {text: qsTr("Dark")}
 					}
 					onActivated:  {
-						subsurfaceTheme.currentTheme = currentIndex === 0 ? "Blue" : currentIndex === 1 ? "Pink" : "Dark"
+						subsurfaceTheme.currentTheme = themeNames[currentIndex]
 					}
 				}
 				Rectangle {

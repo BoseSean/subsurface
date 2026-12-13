@@ -44,6 +44,27 @@ static const QColor DARK_PRIMARY_TEXT_COLOR = "#ECECEC";
 static const QColor DARK_SECONDARY_TEXT_COLOR = "#757575";
 static const QColor DARK_TEXT_COLOR = "#ECECEC";
 
+// AI-generated (Claude)
+// "Ocean": a calmer palette for the redesigned UI. Deep sea blue for bars and
+// buttons (white text on it has a contrast ratio of about 7:1), a cool light
+// gray page background with white cards on top, and coral as the accent.
+static const QColor OCEAN_BACKGROUND_COLOR = "#F2F4F7";
+static const QColor OCEAN_CONTRAST_ACCENT_COLOR = "#FF7A59";
+static const QColor OCEAN_DARKER_PRIMARY_COLOR = "#0A4A75";
+static const QColor OCEAN_DARKER_PRIMARY_TEXT_COLOR = "#F2F7FB";
+static const QColor OCEAN_DRAWER_COLOR = "#FFFFFF";
+static const QColor OCEAN_LIGHT_DRAWER_COLOR = "#FFFFFF";
+static const QColor OCEAN_LIGHT_PRIMARY_COLOR = "#DCEBF6";
+static const QColor OCEAN_LIGHT_PRIMARY_TEXT_COLOR = "#16202A";
+static const QColor OCEAN_PRIMARY_COLOR = "#0D5C91";
+static const QColor OCEAN_PRIMARY_TEXT_COLOR = "#FFFFFF";
+static const QColor OCEAN_SECONDARY_TEXT_COLOR = "#5F6B7A";
+static const QColor OCEAN_TEXT_COLOR = "#16202A";
+
+// AI-generated (Claude): card (surface) colors for every theme
+static const QColor LIGHT_CARD_COLOR = "#FFFFFF";
+static const QColor DARK_CARD_COLOR = "#3C3C3C";
+
 ThemeInterface *ThemeInterface::instance()
 {
 	static ThemeInterface *self = new ThemeInterface;
@@ -118,7 +139,22 @@ void ThemeInterface::set_currentScale(double newScale)
 
 void ThemeInterface::update_theme()
 {
-	if (m_currentTheme == "Blue") {
+	// AI-generated (Claude): the dark theme is the only one with dark cards
+	m_cardColor = m_currentTheme == "Dark" ? DARK_CARD_COLOR : LIGHT_CARD_COLOR;
+	if (m_currentTheme == "Ocean") {
+		m_backgroundColor = OCEAN_BACKGROUND_COLOR;
+		m_contrastAccentColor = OCEAN_CONTRAST_ACCENT_COLOR;
+		m_darkerPrimaryColor = OCEAN_DARKER_PRIMARY_COLOR;
+		m_darkerPrimaryTextColor = OCEAN_DARKER_PRIMARY_TEXT_COLOR;
+		m_drawerColor = OCEAN_DRAWER_COLOR;
+		m_lightDrawerColor = OCEAN_LIGHT_DRAWER_COLOR;
+		m_lightPrimaryColor = OCEAN_LIGHT_PRIMARY_COLOR;
+		m_lightPrimaryTextColor = OCEAN_LIGHT_PRIMARY_TEXT_COLOR;
+		m_primaryColor = OCEAN_PRIMARY_COLOR;
+		m_primaryTextColor = OCEAN_PRIMARY_TEXT_COLOR;
+		m_secondaryTextColor = OCEAN_SECONDARY_TEXT_COLOR;
+		m_textColor = OCEAN_TEXT_COLOR;
+	} else if (m_currentTheme == "Blue") {
 		m_backgroundColor = BLUE_BACKGROUND_COLOR;
 		m_contrastAccentColor = BLUE_CONTRAST_ACCENT_COLOR;
 		m_darkerPrimaryColor = BLUE_DARKER_PRIMARY_COLOR;
@@ -170,4 +206,5 @@ void ThemeInterface::update_theme()
 	emit primaryTextColorChanged();
 	emit secondaryTextColorChanged();
 	emit textColorChanged();
+	emit cardColorChanged();
 }

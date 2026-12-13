@@ -21,7 +21,7 @@ QString qPrefDisplay::st_lastDir;
 static const QString st_lastDir_default;
 
 QString qPrefDisplay::st_theme;
-static const QString st_theme_default = QStringLiteral("Blue");
+static const QString st_theme_default = QStringLiteral("Ocean"); // AI-generated (Claude): new default theme of the redesign
 
 QByteArray qPrefDisplay::st_mainSplitter;
 static const QByteArray st_mainSplitter_default;

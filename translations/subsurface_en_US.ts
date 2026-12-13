@@ -169,6 +169,17 @@
     </message>
 </context>
 <context>
+    <name>DiveList</name>
+    <message numerus="yes">
+        <location filename="../mobile-widgets/qml/DiveList.qml" line="152"/>
+        <source>%n dive(s)</source>
+        <translation>
+            <numerusform>%n dive</numerusform>
+            <numerusform>%n dives</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>DiveListView</name>
     <message numerus="yes">
         <location filename="../desktop-widgets/divelistview.cpp" line="765"/>

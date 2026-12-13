@@ -17,6 +17,8 @@ QHash<int, QByteArray> MobileListModelBase::roleNames() const
 	roles[DiveDateRole] = "date";
 	roles[TripIdRole] = "tripId";
 	roles[TripNrDivesRole] = "tripNrDives";
+	roles[TripShownDivesRole] = "tripShownDives"; // AI-generated (Claude)
+	roles[TripExpandedRole] = "tripExpanded"; // AI-generated (Claude)
 	roles[TripShortDateRole] = "tripShortDate";
 	roles[TripTitleRole] = "tripTitle";
 	roles[DateTimeRole] = "dateTime";
@@ -246,6 +248,9 @@ QVariant MobileListModel::data(const QModelIndex &index, int role) const
 {
 	if (role == IsTopLevelRole)
 		return index.row() <= expandedRow || index.row() > expandedRow + numSubItems();
+	// AI-generated (Claude): lets the trip header show whether its dives are listed
+	if (role == TripExpandedRole)
+		return expandedRow >= 0 && index.row() == expandedRow;
 
 	return source->data(mapToSource(index), role);
 }
@@ -448,11 +453,20 @@ void MobileListModel::expand(int row)
 	if (last < first) {
 		// Amazingly, Qt's model API doesn't properly handle empty ranges!
 		expandedRow = row;
+		expandedChanged(row);
 		return;
 	}
 	beginInsertRows(QModelIndex(), first, last);
 	expandedRow = row;
 	endInsertRows();
+	expandedChanged(row);
+}
+
+// AI-generated (Claude): tell views that the expansion state of a trip row changed
+void MobileListModel::expandedChanged(int row)
+{
+	if (row >= 0 && row < rowCount(QModelIndex()))
+		dataChanged(createIndex(row, 0), createIndex(row, 0), { TripExpandedRole });
 }
 
 void MobileListModel::changed(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles)
@@ -529,17 +543,20 @@ void MobileListModel::unexpand()
 {
 	if (expandedRow < 0)
 		return;
+	int oldRow = expandedRow;
 	int first = expandedRow + 1;
 	int numRows = numSubItems();
 	int last = first + numRows - 1;
 	if (last < first) {
 		// Amazingly, Qt's model API doesn't properly handle empty ranges!
 		expandedRow = -1;
+		expandedChanged(oldRow);
 		return;
 	}
 	beginRemoveRows(QModelIndex(), first, last);
 	expandedRow = -1;
 	endRemoveRows();
+	expandedChanged(oldRow);
 }
 
 void MobileListModel::toggle(int row)

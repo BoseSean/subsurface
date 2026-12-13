@@ -136,6 +136,14 @@ Kirigami.ApplicationWindow {
 		})
 	}
 
+	// AI-generated (Claude): see onNotificationTextChanged
+	Timer {
+		id: plainNotificationTimer
+		property string text: ""
+		interval: 300
+		onTriggered: showPassiveNotification(text, 5000)
+	}
+
 	onNotificationTextChanged: {
 		// once the app is fully initialized and the UI is running, we use passive
 		// notifications to show the notification text, but during initialization
@@ -150,7 +158,11 @@ Kirigami.ApplicationWindow {
 					showPassiveNotification(notificationText.substring(actionEnd + 1), 5000, notificationText.substring(1,actionEnd),
 								function() { contextDrawer.open() })
 				} else {
-					showPassiveNotification(notificationText, 5000)
+					// AI-generated (Claude): progress messages often arrive in quick
+					// bursts (e.g. six while a dive log is opened); only show the last
+					// one of a burst instead of a stack of notifications.
+					plainNotificationTimer.text = notificationText
+					plainNotificationTimer.restart()
 				}
 			}
 		} else {

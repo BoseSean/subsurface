@@ -117,6 +117,7 @@ QVariant DiveTripModelBase::tripData(const dive_trip *trip, int column, int role
 	switch(role) {
 	case MobileListModel::TripIdRole: return QString::number(trip->id);
 	case MobileListModel::TripNrDivesRole: return static_cast<int>(trip->dives.size());
+	case MobileListModel::TripShownDivesRole: return trip->shown_dives(); // AI-generated (Claude)
 	case MobileListModel::TripShortDateRole: return tripShortDate(trip);
 	case MobileListModel::TripTitleRole: return tripTitle(trip);
 	case MobileListModel::TripLocationRole: return QString::fromStdString(trip->location);

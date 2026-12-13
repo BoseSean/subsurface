@@ -62,9 +62,14 @@ Kirigami.Page {
 		Layout.maximumWidth: implicitWidth
 		implicitWidth: breadcrumbRow.implicitWidth
 		implicitHeight: breadcrumbRow.implicitHeight
+		// AI-generated (Claude): center the row instead of filling the parent and let
+		// the headings use their own height. The parent's size is derived from the
+		// row, so filling it (and binding the headings to the parent's height) was
+		// circular: when the page was first shown side by side with the dive list
+		// (e.g. iPhone Duo unfolded) the title collapsed to zero size and vanished.
 		Row {
 			id: breadcrumbRow
-			anchors.fill: parent
+			anchors.verticalCenter: parent.verticalCenter
 			spacing: Kirigami.Units.smallSpacing
 			Kirigami.Heading {
 				visible: singleColumn
@@ -76,7 +81,7 @@ Kirigami.Page {
 				color: Kirigami.Theme.textColor
 				opacity: 0.6
 				verticalAlignment: Text.AlignVCenter
-				height: parent.height
+				anchors.verticalCenter: parent.verticalCenter
 				MouseArea {
 					anchors.fill: parent
 					onClicked: pageStack.goBack()
@@ -98,7 +103,7 @@ Kirigami.Page {
 				textFormat: Text.PlainText
 				color: Kirigami.Theme.textColor
 				verticalAlignment: Text.AlignVCenter
-				height: parent.height
+				anchors.verticalCenter: parent.verticalCenter
 			}
 		}
 	}
